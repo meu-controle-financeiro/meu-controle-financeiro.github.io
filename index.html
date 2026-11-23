@@ -539,7 +539,7 @@ document.addEventListener("submit",e=>{
  for(const el of f.querySelectorAll("input[data-money]")){
   if(!el.value.trim())continue;
   const v=normMoney(el.value);
-  if(v==="x"||(el.id!=="cSaldo"&&v.startsWith("-"))){e.preventDefault();e.stopImmediatePropagation();uiAlert("Valor inválido. Use só números, por exemplo 235,90.");el.focus();return}
+  if(v==="x"||(!el.hasAttribute("data-signed")&&v.startsWith("-"))){e.preventDefault();e.stopImmediatePropagation();uiAlert("Valor inválido. Use só números, por exemplo 235,90.");el.focus();return}
   el.value=v;
   setTimeout(()=>{if(el.value&&/^-?\d+(\.\d+)?$/.test(el.value))el.value=fmtMoneyInput(el.value)},0);
  }
@@ -1039,7 +1039,7 @@ async function pedirLicenca(corrigir){
 document.addEventListener("DOMContentLoaded",mostrarLicenca);
 if(!getMeta().licenca)setTimeout(()=>pedirLicenca(false),700);
 </script>
-<footer class="support-footer">Dúvidas ou problemas? Fale comigo: <a href="mailto:meucontrolefinanceiro.suporte1@gmail.com">meucontrolefinanceiro.suporte1@gmail.com</a><br><span id="licenca" style="font-size:13px"></span><br><span style="font-size:12px;opacity:.7">Versão 1.13 · Licença individual: não compartilhe o link</span></footer>
+<footer class="support-footer">Dúvidas ou problemas? Fale comigo: <a href="mailto:meucontrolefinanceiro.suporte1@gmail.com">meucontrolefinanceiro.suporte1@gmail.com</a><br><span id="licenca" style="font-size:13px"></span><br><span style="font-size:12px;opacity:.7">Versão 1.14 · Licença individual: não compartilhe o link</span></footer>
 <style>.cp-antiga{display:flex;gap:10px;align-items:center;font-weight:700;margin:0 0 10px;min-height:44px;cursor:pointer}.cp-antiga input{width:22px;height:22px;flex:0 0 22px}#cpAntigaDica{margin:0 0 12px;line-height:1.45}.support-footer{max-width:1100px;margin:8px auto 28px;padding:0 16px;text-align:center;font-size:14px;color:#55615c;line-height:1.5;overflow-wrap:anywhere}.support-footer a{color:#1f4b3f;font-weight:700}</style>
 </body>
 </html>
