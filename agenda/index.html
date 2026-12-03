@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Minha Agenda e Caixa</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#d63f7a;--rosa2:#f7d6e3;--rosa3:#fff4f8;--txt:#2d2330;--mut:#8a7a8f;--ok:#2e9e6a;--err:#d64545;--warn:#e69b1e;--bg:#fbf7f9;--card:#fff;--line:#eee3e8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Poppins,system-ui,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+header{background:linear-gradient(135deg,#d63f7a,#a9306a);color:#fff;padding:18px 18px 22px;border-radius:0 0 22px 22px;position:relative}
+header h1{font-size:19px;font-weight:600}
+header p{font-size:12.5px;opacity:.85;margin-top:2px}
+.gear{position:absolute;right:14px;top:16px;background:rgba(255,255,255,.18);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:18px}
+main{padding:14px;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-weight:500}
+nav button span{font-size:21px}
+nav button.on{color:var(--rosa)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(80,30,60,.06);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.btn{background:var(--rosa);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;width:100%}
+.btn.sec{background:var(--rosa3);color:var(--rosa);border:1px solid var(--rosa2)}
+.btn.sm{padding:7px 11px;font-size:12px;width:auto;border-radius:10px}
+.btn.ok{background:var(--ok)}.btn.err{background:#fde8e8;color:var(--err)}.btn.wa{background:#25d366}
+.chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+.c-ag{background:#eef1ff;color:#4a5bd6}.c-ok{background:#e4f6ed;color:var(--ok)}.c-err{background:#fde8e8;color:var(--err)}.c-warn{background:#fff3df;color:#b8760c}
+.mut{color:var(--mut);font-size:12.5px}
+h2{font-size:16px;font-weight:600;margin:6px 2px 10px}
+.datebar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:8px;margin-bottom:12px;border:1px solid var(--line)}
+.datebar button{background:var(--rosa3);border:0;color:var(--rosa);width:38px;height:38px;border-radius:10px;font-size:18px}
+.datebar b{font-size:14.5px;text-align:center}
+.hora{font-weight:700;color:var(--rosa);font-size:15px;min-width:48px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:14px;padding:12px;border:1px solid var(--line)}
+.stat small{color:var(--mut);font-size:11.5px}.stat b{display:block;font-size:18px;margin-top:2px}
+.stat.big{grid-column:1/-1;background:linear-gradient(135deg,#d63f7a,#a9306a);color:#fff;border:0}.stat.big small{color:#ffe1ee}.stat.big b{font-size:24px}
+.seg{display:flex;background:#fff;border-radius:12px;padding:4px;border:1px solid var(--line);margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-size:13px;color:var(--mut);font-weight:500}
+.seg button.on{background:var(--rosa);color:#fff}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #e3d5dc;border-radius:11px;font-size:15px;background:#fff;color:var(--txt);margin-top:4px}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:10px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.modal{position:fixed;inset:0;background:rgba(40,15,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:17px;margin-bottom:14px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:13.5px}
+.empty span{font-size:34px;display:block;margin-bottom:6px}
+.fab{position:fixed;right:18px;bottom:88px;width:56px;height:56px;border-radius:50%;background:var(--rosa);color:#fff;border:0;font-size:28px;box-shadow:0 6px 16px rgba(214,63,122,.4);z-index:9}
+.bar{height:9px;background:var(--rosa3);border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--rosa);border-radius:6px}
+.list-item{padding:11px 0;border-bottom:1px solid var(--line)}.list-item:last-child{border:0}
+.alert{background:#fff3df;border:1px solid #f6d9a6;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2d2330;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pays button{padding:14px;border-radius:12px;border:1px solid var(--rosa2);background:var(--rosa3);color:var(--rosa);font-weight:600;font-size:14px}
+.pays button.on{background:var(--rosa);color:#fff}
+.pays .full{grid-column:1/-1}
+.c-cred{background:#fde9f2;color:var(--rosa)}
+.c-fixa{background:#fff6d6;color:#a77800}
+.fixbox{background:#fffaf0;border:1px solid #f3e2b5;border-radius:14px;padding:12px;margin-bottom:12px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--txt);font-weight:600;margin:0}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--rosa)}
+.alert.cred{background:var(--rosa3);border-color:var(--rosa2)}
+.alert.deve{background:#fdecec;border-color:#f5c2c2}
+#pHint{margin:-2px 0 14px;font-size:13.5px}
+.search{margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hNome">📅 Minha Agenda e Caixa</h1>
+  <p id="hSub">Seu negócio organizado na palma da mão</p>
+  <button class="gear" onclick="abrirAjustes()">⚙️</button>
+</header>
+<main id="app"></main>
+<button class="fab" id="fab" onclick="fabAcao()">+</button>
+<nav>
+  <button data-t="agenda" class="on"><span>📅</span>Agenda</button>
+  <button data-t="clientes"><span>👩</span>Clientes</button>
+  <button data-t="caixa"><span>💰</span>Caixa</button>
+  <button data-t="servicos"><span>✨</span>Serviços</button>
+  <button data-t="relatorios"><span>📊</span>Relatórios</button>
+</nav>
+<div class="modal" id="modal" onclick="if(event.target===this)fechar()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='agendaCaixaManicure_v1';
+let S;
+function seed(){return{
+  nome:'',
+  servicos:[
+    {id:uid(),nome:'Mão',valor:35,duracao:40},
+    {id:uid(),nome:'Pé',valor:40,duracao:45},
+    {id:uid(),nome:'Pé e mão',valor:70,duracao:80},
+    {id:uid(),nome:'Alongamento em gel',valor:150,duracao:120},
+    {id:uid(),nome:'Manutenção do alongamento',valor:100,duracao:90},
+    {id:uid(),nome:'Blindagem',valor:60,duracao:60}],
+  clientes:[],agenda:[],caixa:[]}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function load(){try{const r=localStorage.getItem(KEY);S=r?JSON.parse(r):seed()}catch(e){S=seed()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoje=()=>iso(new Date());
+const pd=s=>new Date(s+'T00:00:00');
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const meses=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmtD=s=>{const d=pd(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const cli=id=>S.clientes.find(c=>c.id===id);
+const serv=id=>S.servicos.find(c=>c.id===id);
+function wa(tel,msg){let t=String(tel||'').replace(/\D/g,'');if(!t)return null;if(t.length<=11)t='55'+t;return 'https://wa.me/'+t+'?text='+encodeURIComponent(msg)}
+function mask(el){const d=el.value.replace(/\D/g,'').replace(/^0+/,'');el.value=brl((+d||0)/100)}
+function money(id){return (+document.getElementById(id).value.replace(/\D/g,'')||0)/100}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+function abrir(h){document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('show')}
+function fechar(){document.getElementById('modal').classList.remove('show')}
+const r2=v=>Math.round(v*100)/100;
+const MSG={
+  confirmar:{t:'📲 Pedir confirmação do horário',v:'Oi, {nome}! ✨ Passando para confirmar seu horário de {servico} {data} às {hora}. Posso confirmar?'},
+  confirmado:{t:'✅ Horário confirmado',v:'Oi, {nome}! ✅ Seu horário de {servico} está confirmado para {data} às {hora}. Te espero! ✨'},
+  retorno:{t:'⏰ Chamar cliente para voltar',v:'Oi, {nome}! ✨ Que saudade! Já está na hora de renovar. Tenho horários essa semana, quer que eu reserve um pra você?'},
+  aniversario:{t:'🎂 Aniversário',v:'Feliz aniversário, {nome}! 🎉✨ Que seu dia seja lindo! Tenho um mimo especial pra você esta semana, vamos agendar?'},
+  cobranca:{t:'💸 Cobrança de fiado',v:'Oi, {nome}! Tudo bem? ✨ Passando só para lembrar do valor de {valor} que ficou em aberto do seu atendimento. Pode ser por Pix quando puder 💕 Obrigada!'}};
+function msgTxt(k,vars){const t=(S.msgs&&S.msgs[k])||MSG[k].v;return t.replace(/\{(\w+)\}/g,(m,x)=>vars[x]!==undefined?vars[x]:m)}
+function quando(d){if(d===hoje())return 'hoje';const am=pd(hoje());am.setDate(am.getDate()+1);return d===iso(am)?'amanhã':'no dia '+fmtD(d)}
+function varsAg(a,c,s){return{nome:c.nome,servico:s?s.nome:'atendimento',data:quando(a.data),hora:a.hora,valor:brl(a.valor),espaco:S.nome||''}}
+function donoMov(m){return m.cliId||(m.agId?S.agenda.find(a=>a.id===m.agId)?.clienteId:null)}
+function saldoCli(cid){let pago=0,dev=0;S.caixa.forEach(m=>{if(m.tipo==='entrada'&&donoMov(m)===cid)pago+=+m.valor||0});S.agenda.forEach(a=>{if(a.clienteId===cid&&a.status==='atendida')dev+=+a.valor||0});return r2(pago-dev)}
+function chipSaldo(s){return s<0?`<span class="chip c-err">Deve ${brl(-s)}</span>`:s>0?`<span class="chip c-cred">Crédito ${brl(s)}</span>`:''}
+const FREQ={7:'Toda semana',14:'A cada 15 dias',21:'A cada 3 semanas',28:'A cada 4 semanas'};
+function descFixa(f){const d=dias[pd(f.inicio).getDay()].toLowerCase();return `${FREQ[f.freq]} · ${d} às ${f.hora} · ${esc(serv(f.servicoId)?.nome||'')}`}
+function gerarFixas(){const lim=pd(hoje());lim.setDate(lim.getDate()+60);const h0=hoje();let n=0;
+  S.clientes.forEach(c=>{const f=c.fixa;if(!f||!f.ativa||!f.inicio)return;f.pulados=f.pulados||[];
+    for(let d=pd(f.inicio);d<=lim;d.setDate(d.getDate()+(+f.freq))){const ds=iso(d);if(ds<h0||f.pulados.includes(ds))continue;
+      if(S.agenda.some(a=>a.fixa===c.id&&a.dataOrig===ds))continue;
+      const s=serv(f.servicoId);S.agenda.push({id:uid(),clienteId:c.id,servicoId:f.servicoId,data:ds,hora:f.hora,valor:+f.valor||(s?s.valor:0),status:'agendado',fixa:c.id,dataOrig:ds});n++}});
+  if(n)save();return n}
+function limparFuturasFixas(cid){const h0=hoje();S.agenda=S.agenda.filter(a=>!(a.fixa===cid&&a.status==='agendado'&&a.data>=h0))}
+function ultimaVisita(cid){const a=S.agenda.filter(x=>x.clienteId===cid&&x.status==='atendida').map(x=>x.data).sort();return a.length?a[a.length-1]:null}
+function diasDesde(s){return Math.floor((pd(hoje())-pd(s))/864e5)}
+
+let tab='agenda',dia=hoje(),periodo='hoje',busca='',mesRel=hoje().slice(0,7);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render();scrollTo(0,0)});
+function fabAcao(){({agenda:()=>formAgendar(),clientes:()=>formCliente(),caixa:()=>formMov('saida'),servicos:()=>formServico()})[tab]?.()}
+
+function render(){
+  document.getElementById('hNome').textContent='📅 '+(S.nome||'Minha Agenda e Caixa');
+  document.getElementById('fab').style.display=tab==='relatorios'?'none':'block';
+  document.getElementById('app').innerHTML=({agenda:vAgenda,clientes:vClientes,caixa:vCaixa,servicos:vServicos,relatorios:vRel})[tab]();
+}
+
+/* ---------- AGENDA ---------- */
+function vAgenda(){
+  const d=pd(dia),lista=S.agenda.filter(a=>a.data===dia).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const prev=lista.filter(a=>a.status!=='faltou').reduce((s,a)=>s+(+a.valor||0),0);
+  const rec=lista.filter(a=>a.status==='atendida').reduce((s,a)=>s+(+(a.pago??a.valor)||0),0);
+  const niver=S.clientes.filter(c=>c.aniver&&c.aniver.slice(-5)===dia.slice(5));
+  let h=avisoBackup()+`<div class="datebar"><button onclick="mudaDia(-1)">‹</button><div style="text-align:center"><b>${dia===hoje()?'Hoje':dias[d.getDay()]}</b><div class="mut">${pad(d.getDate())} de ${meses[d.getMonth()]}</div></div><button onclick="mudaDia(1)">›</button></div>`;
+  if(dia!==hoje())h+=`<button class="btn sec sm" style="margin:-4px 0 12px" onclick="dia=hoje();render()">Voltar para hoje</button>`;
+  h+=`<div class="stats"><div class="stat"><small>Atendimentos</small><b>${lista.length}</b></div><div class="stat"><small>Recebido / previsto</small><b>${brl(rec)}</b><small>de ${brl(prev)}</small></div></div>`;
+  niver.forEach(c=>{const l=wa(c.tel,msgTxt('aniversario',{nome:c.nome,espaco:S.nome||''}));h+=`<div class="alert">🎂 Hoje é aniversário da <b>${esc(c.nome)}</b>! ${l?`<a href="${l}" target="_blank" style="color:var(--rosa);font-weight:600">Mandar parabéns</a>`:''}</div>`});
+  if(!lista.length)return h+`<div class="card empty"><span>📅</span>Nenhum horário marcado neste dia.<br>Toque no <b>+</b> para agendar.</div>`;
+  lista.forEach(a=>{const c=cli(a.clienteId)||{nome:'(cliente removida)'},s=serv(a.servicoId);
+    const chip={agendado:a.confirmado?'<span class="chip c-ok">✅ Confirmado</span>':'<span class="chip c-ag">Aguardando confirmação</span>',atendida:`<span class="chip c-ok">Atendida · ${esc(a.pagamento||'')}</span>${a.falta>0?` <span class="chip c-err">Ficou devendo ${brl(a.falta)}</span>`:''}`,faltou:'<span class="chip c-err">Faltou</span>'}[a.status];
+    const link=wa(c.tel,msgTxt(a.confirmado?'confirmado':'confirmar',varsAg(a,c,s)));
+    h+=`<div class="card"><div class="row between"><div class="row"><div class="hora">${a.hora}</div><div><b>${esc(c.nome)}</b><div class="mut">${esc(s?s.nome:'Serviço')} · ${brl(a.valor)}</div></div></div></div><div style="margin-top:8px">${chip}${a.fixa?' <span class="chip c-fixa">⭐ Fixa</span>':''}</div><div class="acts">`;
+    if(a.status==='agendado'){h+=`<button class="btn ok sm" onclick="formPagar('${a.id}')">✔ Atendida</button><button class="btn err sm" onclick="setStatus('${a.id}','faltou')">Faltou</button>`;
+      h+=a.confirmado?`<button class="btn sec sm" onclick="confirmar('${a.id}',false)">Desmarcar confirmação</button>`:`<button class="btn sm" style="background:#4a5bd6" onclick="confirmar('${a.id}',true)">👍 Confirmou</button>`;
+      if(link)h+=`<a class="btn wa sm" href="${link}" target="_blank" style="text-decoration:none">${a.confirmado?'📲 Avisar que está confirmado':'📲 Pedir confirmação'}</a>`}
+    else h+=`<button class="btn sec sm" onclick="desfazer('${a.id}')">Desfazer</button>`;
+    h+=`<button class="btn sec sm" onclick="formAgendar('${a.id}')">Editar</button><button class="btn err sm" onclick="pedirExcluirAg('${a.id}')">🗑️ Excluir</button></div></div>`});
+  return h;
+}
+function mudaDia(n){const d=pd(dia);d.setDate(d.getDate()+n);dia=iso(d);render()}
+function formAgendar(id){
+  const a=id?S.agenda.find(x=>x.id===id):{data:dia,hora:'09:00',clienteId:'',servicoId:S.servicos[0]?.id,valor:S.servicos[0]?.valor||''};
+  const cs=[...S.clientes].sort((x,y)=>x.nome.localeCompare(y.nome));
+  abrir(`<h3>${id?'Editar horário':'Novo agendamento'}</h3>
+  <label>Cliente<select id="fCli" onchange="document.getElementById('novaCli').style.display=this.value==='_novo'?'block':'none'"><option value="_novo">➕ Nova cliente</option>${cs.map(c=>`<option value="${c.id}" ${c.id===a.clienteId?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+  <div id="novaCli" style="display:${a.clienteId?'none':'block'}"><div class="grid2"><label>Nome<input id="fNome" placeholder="Nome da cliente"></label><label>WhatsApp<input id="fTel" inputmode="tel" placeholder="(11) 99999-9999"></label></div></div>
+  <label>Serviço<select id="fServ" onchange="const s=S.servicos.find(x=>x.id===this.value);if(s)document.getElementById('fVal').value=brl(s.valor)">${S.servicos.map(s=>`<option value="${s.id}" ${s.id===a.servicoId?'selected':''}>${esc(s.nome)} — ${brl(s.valor)}</option>`).join('')}</select></label>
+  <div class="grid2"><label>Data<input type="date" id="fData" value="${a.data}"></label><label>Hora<input type="time" id="fHora" value="${a.hora}"></label></div>
+  <label>Valor<input id="fVal" inputmode="numeric" value="${brl(a.valor)}" oninput="mask(this)"></label>
+  <button class="btn" onclick="salvarAg('${id||''}')">Salvar</button>
+  ${id?`<button class="btn err" style="margin-top:8px" onclick="pedirExcluirAg('${id}')">🗑️ Excluir horário</button>`:''}`);
+  if(a.clienteId)document.getElementById('fCli').value=a.clienteId;
+}
+function salvarAg(id){
+  let cid=document.getElementById('fCli').value;
+  if(cid==='_novo'){const n=document.getElementById('fNome').value.trim();if(!n)return toast('Digite o nome da cliente');const c={id:uid(),nome:n,tel:document.getElementById('fTel').value.trim(),aniver:'',obs:''};S.clientes.push(c);cid=c.id}
+  const o={clienteId:cid,servicoId:document.getElementById('fServ').value,data:document.getElementById('fData').value,hora:document.getElementById('fHora').value,valor:money('fVal')};
+  if(!o.data||!o.hora)return toast('Preencha data e hora');
+  if(id){const a=S.agenda.find(x=>x.id===id),velho=a.valor;Object.assign(a,o);const m=S.caixa.find(x=>x.agId===id);
+    if(m){m.data=o.data;if(r2(m.valor)===r2(velho)){m.valor=o.valor;a.pago=o.valor}}
+    if(a.status==='atendida')a.falta=Math.max(0,r2(a.valor-(a.pago||0)-(a.cred||0)))}
+  else S.agenda.push({id:uid(),status:'agendado',...o});
+  dia=o.data;save();fechar();render();toast('Horário salvo ✨');
+}
+function pedirExcluirAg(id){const a=S.agenda.find(x=>x.id===id),c=cli(a.clienteId),s=serv(a.servicoId),m=S.caixa.find(x=>x.agId===id);
+  abrir(`<h3>🗑️ Excluir este horário?</h3>
+  <div class="card" style="margin-bottom:12px"><b>${esc(c?.nome||'')}</b><div class="mut">${fmtD(a.data)} às ${a.hora} · ${esc(s?.nome||'')} · ${brl(a.valor)}</div></div>
+  ${m?`<div class="alert deve">Este atendimento já foi lançado no caixa. Ao excluir, os <b>${brl(m.valor)}</b> também saem do caixa.</div>`:''}
+  ${a.status==='atendida'&&a.falta>0?`<div class="alert deve">A dívida de <b>${brl(a.falta)}</b> deste atendimento também será apagada.</div>`:''}
+  ${a.fixa?`<div class="alert" style="background:#fffaf0;border-color:#f3e2b5">⭐ Cliente fixa: só <b>este dia</b> será excluído. Os próximos horários continuam. Para parar de vez, edite a cliente e desmarque "Cliente fixa".</div>`:''}
+  <p class="mut" style="margin-bottom:14px">Isso não pode ser desfeito.</p>
+  <button class="btn err" style="background:var(--err);color:#fff" onclick="excluirAg('${id}')">Sim, excluir</button>
+  <button class="btn sec" style="margin-top:8px" onclick="fechar()">Cancelar</button>`)}
+function excluirAg(id){const ex=S.agenda.find(x=>x.id===id);if(ex&&ex.fixa){const c=cli(ex.fixa);if(c&&c.fixa){c.fixa.pulados=c.fixa.pulados||[];c.fixa.pulados.push(ex.dataOrig)}}S.agenda=S.agenda.filter(x=>x.id!==id);S.caixa=S.caixa.filter(x=>x.agId!==id);save();fechar();render();toast('Horário excluído')}
+let pagSel='Pix',pagCtx={};
+function formPagar(id){const a=S.agenda.find(x=>x.id===id),s0=saldoCli(a.clienteId),cred=Math.max(0,Math.min(s0,a.valor)),sug=r2(a.valor-cred);
+  pagSel='Pix';pagCtx={id,s0,valor:a.valor,sug,cred};
+  abrir(`<h3>Como ela pagou?</h3><div class="mut" style="margin-bottom:12px">${esc(cli(a.clienteId)?.nome)} · ${esc(serv(a.servicoId)?.nome||'Serviço')} · ${brl(a.valor)}</div>
+  ${s0>0?`<div class="alert cred">💖 Ela tem <b>${brl(s0)}</b> de crédito (já pagou antes). Já descontei: ${sug>0?`falta pagar <b>${brl(sug)}</b>.`:'<b>não precisa pagar nada agora</b>.'}</div>`:''}
+  ${s0<0?`<div class="alert deve">⚠️ Ela já devia <b>${brl(-s0)}</b> de antes.</div>`:''}
+  <div class="pays">${['Pix','Dinheiro','Débito','Crédito'].map(p=>`<button data-p="${p}" class="${p===pagSel?'on':''}" onclick="escPag(this)">${p}</button>`).join('')}<button data-p="Ficou devendo" class="full" onclick="escPag(this)">📝 Ficou devendo (fiado)</button></div>
+  <label>Valor recebido agora<input id="pVal" inputmode="numeric" value="${brl(sug)}" oninput="mask(this);pagHint()"></label>
+  <div id="pHint"></div>
+  <button class="btn ok" onclick="confirmarPag('${id}')">Confirmar atendimento</button>`);pagHint()}
+function escPag(btn){pagSel=btn.dataset.p;document.querySelectorAll('.pays button').forEach(b=>b.classList.toggle('on',b===btn));
+  const i=document.getElementById('pVal');if(pagSel==='Ficou devendo'){i.value=brl(0);i.disabled=true}else{i.disabled=false;if(money('pVal')===0)i.value=brl(pagCtx.sug)}pagHint()}
+function pagHint(){const r=money('pVal'),fim=r2(pagCtx.s0+r-pagCtx.valor),el=document.getElementById('pHint');
+  el.innerHTML=fim<0?`<span style="color:var(--err);font-weight:600">⚠️ Vai ficar devendo ${brl(-fim)}</span>`:fim>0?`<span style="color:var(--rosa);font-weight:600">💖 Vai ficar com ${brl(fim)} de crédito</span>`:`<span style="color:var(--ok);font-weight:600">✅ Tudo pago</span>`}
+function confirmarPag(id){const a=S.agenda.find(x=>x.id===id),r=pagSel==='Ficou devendo'?0:money('pVal'),cred=Math.max(0,Math.min(pagCtx.s0,a.valor));
+  a.status='atendida';a.pago=r;a.cred=cred;a.falta=Math.max(0,r2(a.valor-r-cred));
+  a.pagamento=r>0?pagSel+(a.falta>0?' (parcial)':''):(cred>=a.valor?'Crédito da cliente':'Fiado');
+  if(r>0)S.caixa.push({id:uid(),tipo:'entrada',desc:(serv(a.servicoId)?.nome||'Atendimento')+' — '+(cli(a.clienteId)?.nome||''),valor:r,data:a.data,forma:pagSel,agId:a.id});
+  save();fechar();render();toast(a.falta>0?'Atendimento salvo — ficou devendo '+brl(a.falta):r>0?'Lançado no caixa ✅':'Pago com crédito da cliente 💖')}
+function confirmar(id,v){S.agenda.find(x=>x.id===id).confirmado=v;save();render();if(v)toast('Horário confirmado ✅')}
+function setStatus(id,s){S.agenda.find(x=>x.id===id).status=s;save();render()}
+function desfazer(id){const a=S.agenda.find(x=>x.id===id);a.status='agendado';a.pagamento='';a.pago=0;a.falta=0;a.cred=0;S.caixa=S.caixa.filter(x=>x.agId!==id);save();render()}
+
+/* ---------- CLIENTES ---------- */
+function vClientes(){
+  const sumidas=S.clientes.map(c=>({c,u:ultimaVisita(c.id)})).filter(x=>x.u&&diasDesde(x.u)>=21&&!S.agenda.some(a=>a.clienteId===x.c.id&&a.status==='agendado'&&a.data>=hoje()));
+  let h='';
+  const dev=S.clientes.map(c=>saldoCli(c.id)).filter(s=>s<0);
+  if(dev.length)h+=`<div class="alert deve">💸 <b>${dev.length} cliente${dev.length>1?'s':''} devendo</b> — total de <b>${brl(-dev.reduce((a,b)=>a+b,0))}</b> a receber.</div>`;
+  if(sumidas.length)h+=`<div class="alert">⏰ <b>${sumidas.length} cliente${sumidas.length>1?'s':''}</b> sem voltar há mais de 21 dias. Chame no WhatsApp!</div>`;
+  h+=`<input class="search" placeholder="🔍 Buscar cliente" value="${esc(busca)}" oninput="busca=this.value;document.getElementById('lc').innerHTML=listaCli()">`;
+  return h+`<div id="lc">${listaCli()}</div>`;
+}
+function listaCli(){
+  const l=S.clientes.filter(c=>c.nome.toLowerCase().includes(busca.toLowerCase())).sort((a,b)=>a.nome.localeCompare(b.nome));
+  if(!S.clientes.length)return `<div class="card empty"><span>👩</span>Nenhuma cliente ainda.<br>Toque no <b>+</b> para cadastrar.</div>`;
+  return `<div class="card">${l.map(c=>{const u=ultimaVisita(c.id),d=u?diasDesde(u):null;
+    const tag=d===null?'':d>=21?`<span class="chip c-warn">${d} dias sem vir</span>`:`<span class="chip c-ok">${d===0?'Veio hoje':`Veio há ${d} dia${d===1?'':'s'}`}</span>`;
+    return `<div class="list-item row between" onclick="fichaCli('${c.id}')"><div><b>${esc(c.nome)}</b><div class="mut">${esc(c.tel||'sem telefone')}</div></div><div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end">${c.fixa&&c.fixa.ativa?'<span class="chip c-fixa">⭐ Fixa</span>':''}${chipSaldo(saldoCli(c.id))}${tag}<button class="btn sec sm" onclick="event.stopPropagation();formCliente('${c.id}')">✏️ Editar</button></div></div>`}).join('')||'<div class="empty">Nenhuma encontrada</div>'}</div>`;
+}
+function fichaCli(id){const c=cli(id),hist=S.agenda.filter(a=>a.clienteId===id),sal=saldoCli(id);
+  const movs=S.caixa.filter(m=>m.cliId===id);
+  const linhas=[...hist.map(a=>({d:a.data+a.hora,html:`<div>${fmtD(a.data)} · ${esc(serv(a.servicoId)?.nome||'')}</div><div class="mut">${a.status==='faltou'?'Faltou':a.status==='agendado'?'Agendado':brl(a.valor)+(a.falta>0?' · <span style="color:var(--err)">fiado</span>':'')}</div>`})),
+    ...movs.map(m=>({d:m.data+'99',html:`<div>${fmtD(m.data)} · ${m.kind==='antecipado'?'💖 Pagou antecipado':'💰 Pagou fiado'}</div><div style="color:var(--ok);font-weight:600">+ ${brl(m.valor)}</div>`}))].sort((a,b)=>b.d.localeCompare(a.d));
+  const gasto=hist.filter(a=>a.status==='atendida').reduce((s,a)=>s+a.valor,0);
+  const l=wa(c.tel,msgTxt('retorno',{nome:c.nome,espaco:S.nome||''}));
+  const lc=wa(c.tel,msgTxt('cobranca',{nome:c.nome,valor:brl(-sal),espaco:S.nome||''}));
+  abrir(`<h3>${esc(c.nome)}</h3>
+  ${sal<0?`<div class="alert deve">💸 Está devendo <b>${brl(-sal)}</b><div class="acts"><button class="btn ok sm" onclick="formReceber('${id}','receb')">💰 Receber</button>${lc?`<a class="btn wa sm" target="_blank" href="${lc}" style="text-decoration:none">Cobrar no WhatsApp</a>`:''}</div></div>`:''}
+  ${sal>0?`<div class="alert cred">💖 Tem <b>${brl(sal)}</b> de crédito (pagou e ainda não fez o serviço). Será descontado no próximo atendimento.</div>`:''}
+  ${c.fixa&&c.fixa.ativa?`<div class="fixbox">⭐ <b>Cliente fixa</b><div class="mut" style="margin-top:2px">${descFixa(c.fixa)}</div></div>`:''}
+  <div class="stats"><div class="stat"><small>Atendimentos</small><b>${hist.filter(a=>a.status==='atendida').length}</b></div><div class="stat"><small>Total em serviços</small><b>${brl(gasto)}</b></div></div>
+  ${c.obs?`<div class="alert" style="background:var(--rosa3);border-color:var(--rosa2)">📝 ${esc(c.obs)}</div>`:''}
+  <div class="acts" style="margin-bottom:14px">${l?`<a class="btn wa sm" target="_blank" href="${l}" style="text-decoration:none">WhatsApp</a>`:''}<button class="btn sm" onclick="fechar();formAgendarCli('${id}')">Agendar</button><button class="btn sec sm" onclick="formReceber('${id}','antecipado')">💖 Pagamento antecipado</button><button class="btn sec sm" onclick="formCliente('${id}')">Editar</button></div>
+  <b style="font-size:14px">Histórico</b>
+  ${linhas.length?linhas.map(x=>`<div class="list-item row between">${x.html}</div>`).join(''):'<div class="mut" style="margin-top:6px">Sem atendimentos ainda.</div>'}`)}
+let recSel='Pix';
+function formReceber(cid,kind){const c=cli(cid),sal=saldoCli(cid);recSel='Pix';
+  abrir(`<h3>${kind==='receb'?'💰 Receber fiado':'💖 Pagamento antecipado'}</h3>
+  <div class="mut" style="margin-bottom:12px">${esc(c.nome)}${kind==='receb'?` · deve ${brl(-sal)}`:' · o valor entra no caixa hoje e vira crédito para o próximo serviço'}</div>
+  <div class="pays">${['Pix','Dinheiro','Débito','Crédito'].map(p=>`<button class="${p==='Pix'?'on':''}" onclick="recSel='${p}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${p}</button>`).join('')}</div>
+  <div class="grid2"><label>Valor<input id="rVal" inputmode="numeric" value="${brl(kind==='receb'?-sal:0)}" oninput="mask(this)"></label><label>Data<input id="rData" type="date" value="${hoje()}"></label></div>
+  <button class="btn ok" onclick="salvarReceb('${cid}','${kind}')">Confirmar e lançar no caixa</button>
+  <button class="btn sec" style="margin-top:8px" onclick="fichaCli('${cid}')">Voltar</button>`)}
+function salvarReceb(cid,kind){const v=money('rVal');if(!v)return toast('Digite o valor');const c=cli(cid);
+  S.caixa.push({id:uid(),tipo:'entrada',desc:(kind==='receb'?'Recebimento de fiado — ':'Pagamento antecipado — ')+c.nome,valor:v,data:document.getElementById('rData').value||hoje(),forma:recSel,cliId:cid,kind});
+  save();render();fichaCli(cid);toast(kind==='receb'?'Recebido ✅':'Crédito registrado 💖')}
+function formAgendarCli(id){formAgendar();document.getElementById('fCli').value=id;document.getElementById('novaCli').style.display='none'}
+function formCliente(id){const c=id?cli(id):{nome:'',tel:'',aniver:'',obs:''};
+  abrir(`<h3>${id?'Editar cliente':'Nova cliente'}</h3>
+  <label>Nome<input id="cNome" value="${esc(c.nome)}"></label>
+  <label>WhatsApp<input id="cTel" inputmode="tel" value="${esc(c.tel)}" placeholder="(11) 99999-9999"></label>
+  ${(()=>{const av=(c.aniver||'').slice(-5),am=av?+av.slice(0,2):0,ad=av?+av.slice(3):0;
+    return `<label>Aniversário (dia e mês)<div class="grid2"><select id="cDia"><option value="">Dia</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${i+1===ad?'selected':''}>${i+1}</option>`).join('')}</select><select id="cMes"><option value="">Mês</option>${meses.map((m,i)=>`<option value="${i+1}" ${i+1===am?'selected':''} style="text-transform:capitalize">${m}</option>`).join('')}</select></div></label>`})()}
+  <label>Preferências e cuidados<textarea id="cObs" rows="3" placeholder="Ex.: gosta de formato amendoado, cores nude, alergia a acetona">${esc(c.obs)}</textarea></label>
+  ${(()=>{const f=c.fixa||{ativa:false,freq:7,inicio:hoje(),hora:'09:00',servicoId:S.servicos[0]?.id};
+    return `<div class="fixbox"><label class="chk"><input type="checkbox" id="fxOn" ${f.ativa?'checked':''} onchange="document.getElementById('fxCampos').style.display=this.checked?'block':'none'"> ⭐ Cliente fixa (horário que se repete)</label>
+    <div id="fxCampos" style="display:${f.ativa?'block':'none'};margin-top:12px">
+      <label>Repete<select id="fxFreq">${Object.entries(FREQ).map(([k,t])=>`<option value="${k}" ${+k===+f.freq?'selected':''}>${t}</option>`).join('')}</select></label>
+      <div class="grid2"><label>A partir de<input type="date" id="fxIni" value="${f.inicio}"></label><label>Horário<input type="time" id="fxHora" value="${f.hora}"></label></div>
+      <label>Serviço<select id="fxServ">${S.servicos.map(s=>`<option value="${s.id}" ${s.id===f.servicoId?'selected':''}>${esc(s.nome)} — ${brl(s.valor)}</option>`).join('')}</select></label>
+      <div class="mut">O sistema já deixa os horários marcados na agenda pelos próximos 2 meses e vai criando os seguintes sozinho.</div>
+    </div></div>`})()}
+  <button class="btn" onclick="salvarCli('${id||''}')">Salvar</button>
+  ${id?`<button class="btn err" style="margin-top:8px" onclick="excluirCli('${id}')">Excluir cliente</button>`:''}`)}
+function salvarCli(id){const o={nome:document.getElementById('cNome').value.trim(),tel:document.getElementById('cTel').value.trim(),aniver:(document.getElementById('cDia').value&&document.getElementById('cMes').value)?pad(document.getElementById('cMes').value)+'-'+pad(document.getElementById('cDia').value):'',obs:document.getElementById('cObs').value.trim()};
+  if(!o.nome)return toast('Digite o nome');
+  let c;if(id){c=cli(id);Object.assign(c,o)}else{c={id:uid(),...o};S.clientes.push(c)}
+  const on=document.getElementById('fxOn').checked,old=c.fixa;let msg='Cliente salva 💕';
+  if(on){const sv=document.getElementById('fxServ').value,nf={ativa:true,freq:+document.getElementById('fxFreq').value,inicio:document.getElementById('fxIni').value,hora:document.getElementById('fxHora').value,servicoId:sv,valor:serv(sv)?.valor||0,pulados:[]};
+    if(!nf.inicio||!nf.hora)return toast('Preencha a data e o horário da cliente fixa');
+    const mudou=!old||!old.ativa||['freq','inicio','hora','servicoId'].some(k=>old[k]!=nf[k]);
+    if(mudou){limparFuturasFixas(c.id);c.fixa=nf;msg='⭐ '+gerarFixas()+' horários fixos marcados na agenda'}}
+  else if(old&&old.ativa){limparFuturasFixas(c.id);c.fixa={...old,ativa:false};msg='Cliente fixa desativada — próximos horários removidos'}
+  save();fechar();render();toast(msg)}
+function excluirCli(id){S.clientes=S.clientes.filter(c=>c.id!==id);save();fechar();render()}
+
+/* ---------- CAIXA ---------- */
+function noPeriodo(data,p){const h=pd(hoje()),d=pd(data);
+  if(p==='hoje')return data===hoje();
+  if(p==='semana'){const ini=new Date(h);ini.setDate(h.getDate()-h.getDay());const fim=new Date(ini);fim.setDate(ini.getDate()+6);return d>=ini&&d<=fim}
+  return data.slice(0,7)===hoje().slice(0,7)}
+function vCaixa(){
+  const m=S.caixa.filter(x=>noPeriodo(x.data,periodo)).sort((a,b)=>b.data.localeCompare(a.data));
+  const ent=m.filter(x=>x.tipo==='entrada').reduce((s,x)=>s+x.valor,0),sai=m.filter(x=>x.tipo==='saida').reduce((s,x)=>s+x.valor,0);
+  const formas={};m.filter(x=>x.tipo==='entrada').forEach(x=>formas[x.forma]=(formas[x.forma]||0)+x.valor);
+  let h=`<div class="seg">${[['hoje','Hoje'],['semana','Semana'],['mes','Mês']].map(([k,t])=>`<button class="${periodo===k?'on':''}" onclick="periodo='${k}';render()">${t}</button>`).join('')}</div>
+  <div class="stats"><div class="stat big"><small>Lucro ${periodo==='hoje'?'de hoje':periodo==='semana'?'da semana':'do mês'}</small><b>${brl(ent-sai)}</b></div>
+  <div class="stat"><small>Entradas</small><b style="color:var(--ok)">${brl(ent)}</b></div><div class="stat"><small>Saídas</small><b style="color:var(--err)">${brl(sai)}</b></div></div>`;
+  if(Object.keys(formas).length)h+=`<div class="card"><b style="font-size:14px">Por forma de pagamento</b>${Object.entries(formas).map(([f,v])=>`<div class="list-item row between"><span>${esc(f)}</span><b>${brl(v)}</b></div>`).join('')}</div>`;
+  h+=`<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn sec" onclick="formMov('entrada')">+ Entrada avulsa</button><button class="btn sec" onclick="formMov('saida')">− Saída / gasto</button></div>`;
+  if(!m.length)return h+`<div class="card empty"><span>💰</span>Nenhuma movimentação neste período.<br>Ao marcar um atendimento como "Atendida", o valor entra aqui sozinho.</div>`;
+  return h+`<div class="card">${m.map(x=>`<div class="list-item row between" onclick="formMov('${x.tipo}','${x.id}')"><div><b style="font-size:13.5px">${esc(x.desc)}</b><div class="mut">${fmtD(x.data)}${x.forma?' · '+esc(x.forma):''}</div></div><b style="color:${x.tipo==='entrada'?'var(--ok)':'var(--err)'}">${x.tipo==='entrada'?'+':'−'} ${brl(x.valor)}</b></div>`).join('')}</div>`;
+}
+function formMov(tipo,id){const x=id?S.caixa.find(m=>m.id===id):{desc:'',valor:'',data:hoje(),forma:tipo==='entrada'?'Pix':'Material'};
+  const ops=tipo==='entrada'?['Pix','Dinheiro','Débito','Crédito']:[...S.categorias];if(x.forma&&!ops.includes(x.forma))ops.push(x.forma);
+  abrir(`<h3>${tipo==='entrada'?'Entrada avulsa':'Saída / gasto'}</h3>
+  ${x.agId?'<div class="mut" style="margin-bottom:10px">Este lançamento veio da agenda. Para mudar, edite o horário.</div>':''}
+  <label>Descrição<input id="mDesc" value="${esc(x.desc)}" placeholder="${tipo==='entrada'?'Ex.: venda de esmalte':'Ex.: compra de esmaltes'}"></label>
+  <div class="grid2"><label>Valor<input id="mVal" inputmode="numeric" value="${brl(x.valor)}" oninput="mask(this)"></label><label>Data<input id="mData" type="date" value="${x.data}"></label></div>
+  <label>${tipo==='entrada'?'Forma de pagamento':'Categoria'}<select id="mForma" onchange="document.getElementById('novaCatBox').style.display=this.value==='_nova'?'block':'none'">${ops.map(o=>`<option ${o===x.forma?'selected':''}>${esc(o)}</option>`).join('')}${tipo==='saida'?'<option value="_nova">➕ Nova categoria</option>':''}</select></label>
+  <div id="novaCatBox" style="display:none"><label>Nome da nova categoria<input id="mNovaCat" placeholder="Ex.: Cursos, Marketing, Equipamentos"></label></div>
+  ${x.agId?'':`<button class="btn" onclick="salvarMov('${tipo}','${id||''}')">Salvar</button>`}
+  ${id&&!x.agId?`<button class="btn err" style="margin-top:8px" onclick="S.caixa=S.caixa.filter(m=>m.id!=='${id}');save();fechar();render()">Excluir</button>`:''}`)}
+function salvarMov(tipo,id){let cat=document.getElementById('mForma').value;
+  if(cat==='_nova'){cat=document.getElementById('mNovaCat').value.trim();if(!cat)return toast('Digite o nome da categoria');const ex=S.categorias.find(c=>c.toLowerCase()===cat.toLowerCase());if(ex)cat=ex;else S.categorias.push(cat)}
+  const o={desc:document.getElementById('mDesc').value.trim()||(tipo==='entrada'?'Entrada':'Gasto'),valor:money('mVal'),data:document.getElementById('mData').value||hoje(),forma:cat};
+  if(!o.valor)return toast('Digite o valor');
+  if(id)Object.assign(S.caixa.find(m=>m.id===id),o);else S.caixa.push({id:uid(),tipo,...o});save();fechar();render();toast('Lançado ✅')}
+
+/* ---------- SERVIÇOS ---------- */
+let servView='lista';
+function vServicos(){
+  let h=`<div class="seg"><button class="${servView==='lista'?'on':''}" onclick="servView='lista';render()">✨ Serviços</button><button class="${servView==='calc'?'on':''}" onclick="servView='calc';render()">🧮 Calculadora de preço</button></div>`;
+  if(servView==='calc')return h+vCalc();
+  if(!S.servicos.length)return h+`<div class="card empty"><span>✨</span>Cadastre seus serviços no <b>+</b></div>`;
+  return h+`<div class="card">${S.servicos.map(s=>{const r=calcServ(s);const st=r&&r.ok?(s.valor+0.005>=r.ideal?'<span class="chip c-ok">Preço bom</span>':'<span class="chip c-warn">Abaixo do ideal</span>'):'';
+    return `<div class="list-item row between" onclick="formServico('${s.id}')"><div><b>${esc(s.nome)}</b><div class="mut">⏱ ${s.duracao} min${s.material?' · material '+brl(s.material):''}</div></div><div style="text-align:right"><b style="color:var(--rosa)">${brl(s.valor)}</b><div>${st}</div></div></div>`}).join('')}</div><div class="mut" style="text-align:center">Toque em um serviço para editar o preço.</div>`}
+function formServico(id){const s=id?serv(id):{nome:'',valor:'',duracao:60,material:0};
+  abrir(`<h3>${id?'Editar serviço':'Novo serviço'}</h3>
+  <label>Nome do serviço<input id="sNome" value="${esc(s.nome)}" placeholder="Ex.: Esmaltação em gel"></label>
+  <div class="grid2"><label>Preço<input id="sVal" inputmode="numeric" value="${brl(s.valor)}" oninput="mask(this)"></label><label>Duração (min)<input id="sDur" type="number" inputmode="numeric" value="${s.duracao}"></label></div>
+  <label>Gasto com material por atendimento<input id="sMat" inputmode="numeric" value="${brl(s.material||0)}" oninput="mask(this)"></label>
+  <button class="btn" onclick="salvarServ('${id||''}')">Salvar</button>
+  ${id?`<button class="btn err" style="margin-top:8px" onclick="S.servicos=S.servicos.filter(x=>x.id!=='${id}');save();fechar();render()">Excluir serviço</button>`:''}`)}
+function salvarServ(id){const o={nome:document.getElementById('sNome').value.trim(),valor:money('sVal'),duracao:+document.getElementById('sDur').value||0,material:money('sMat')};
+  if(!o.nome)return toast('Digite o nome');if(id)Object.assign(serv(id),o);else S.servicos.push({id:uid(),...o});save();fechar();render();toast('Serviço salvo')}
+
+/* ---------- CALCULADORA ---------- */
+function C(){S.calc=S.calc||{fixos:0,salario:0,dias:5,horas:8,ocup:70,taxa:0,lucro:20};return S.calc}
+function minutosMes(){const c=C();return (+c.dias||0)*4.33*(+c.horas||0)*60*((+c.ocup||0)/100)}
+function custoMin(){const m=minutosMes();return m>0?((+C().fixos||0)+(+C().salario||0))/m:0}
+function calcServ(s){const c=C();if(!(+c.fixos||+c.salario))return null;
+  const tempo=custoMin()*(+s.duracao||0),mat=+s.material||0,custo=tempo+mat,div=1-((+c.taxa||0)+(+c.lucro||0))/100;
+  if(div<=0.05||minutosMes()<=0)return{ok:false};
+  const ideal=Math.ceil(custo/div),lucroAtual=(+s.valor||0)*(1-(+c.taxa||0)/100)-custo;
+  return{ok:true,tempo,mat,custo,ideal,minimo:Math.ceil(custo/(1-(+c.taxa||0)/100)),lucroAtual,margem:s.valor?lucroAtual/s.valor*100:0}}
+function vCalc(){const c=C(),cfg=(+c.fixos||+c.salario);
+  let h=`<div class="card"><b style="font-size:15px">1️⃣ Seus custos do mês</b>
+  <p class="mut" style="margin:4px 0 12px">Preencha uma vez. A calculadora usa esses números em todos os serviços.</p>
+  <label>Gastos fixos do mês<input id="kFix" inputmode="numeric" value="${brl(c.fixos)}" oninput="mask(this)"><small class="mut">Aluguel, luz, água, internet, MEI, celular, transporte…</small></label>
+  <label>Quanto você quer ganhar de salário por mês<input id="kSal" inputmode="numeric" value="${brl(c.salario)}" oninput="mask(this)"></label>
+  <div class="grid2"><label>Dias de trabalho por semana<input id="kDias" type="number" inputmode="numeric" value="${c.dias}"></label><label>Horas por dia<input id="kHoras" type="number" inputmode="decimal" value="${c.horas}"></label></div>
+  <label>Quanto da sua agenda costuma ficar ocupada (%)<input id="kOcup" type="number" inputmode="numeric" value="${c.ocup}"><small class="mut">Ninguém atende 100% do tempo. Se não souber, deixe 70%.</small></label>
+  <div class="grid2"><label>Taxa da maquininha (%)<input id="kTaxa" type="number" inputmode="decimal" step="0.1" value="${c.taxa}"></label><label>Lucro que deseja (%)<input id="kLucro" type="number" inputmode="numeric" value="${c.lucro}"></label></div>
+  <small class="mut" style="display:block;margin:-4px 0 12px">O salário já entra no custo. O lucro é o que sobra a mais para investir no seu negócio.</small>
+  <button class="btn" onclick="salvarCalc()">Calcular</button></div>`;
+  if(!cfg)return h+`<div class="card empty"><span>🧮</span>Preencha seus gastos fixos e o salário que deseja para ver o preço ideal de cada serviço.</div>`;
+  const cm=custoMin();
+  h+=`<div class="stats"><div class="stat"><small>Sua hora de trabalho custa</small><b>${brl(cm*60)}</b></div><div class="stat"><small>Horas atendendo no mês</small><b>${Math.round(minutosMes()/60)} h</b></div></div>`;
+  if(!S.servicos.length)return h+`<div class="card empty">Cadastre seus serviços na aba ✨ Serviços.</div>`;
+  h+=`<b style="font-size:15px;display:block;margin:4px 2px 10px">2️⃣ Preço ideal de cada serviço</b>`;
+  S.servicos.forEach(s=>{const r=calcServ(s);
+    if(!r||!r.ok){h+=`<div class="card"><b>${esc(s.nome)}</b><div class="mut" style="color:var(--err)">Taxa + lucro estão altos demais. Diminua o lucro desejado.</div></div>`;return}
+    const bom=s.valor+0.005>=r.ideal,abaixoCusto=s.valor+0.005<r.minimo;
+    h+=`<div class="card"><div class="row between"><b>${esc(s.nome)}</b>${abaixoCusto?'<span class="chip c-err">Dando prejuízo</span>':bom?'<span class="chip c-ok">Preço bom</span>':'<span class="chip c-warn">Abaixo do ideal</span>'}</div>
+    <div class="list-item row between"><span class="mut">Material</span><span>${brl(r.mat)} <a style="color:var(--rosa);font-size:12px;font-weight:600" onclick="formMaterial('${s.id}')">${r.mat?'alterar':'informar'}</a></span></div>
+    <div class="list-item row between"><span class="mut">Seu tempo (${s.duracao} min)</span><span>${brl(r.tempo)}</span></div>
+    <div class="list-item row between"><span class="mut">Custo total</span><b>${brl(r.custo)}</b></div>
+    <div class="list-item row between"><span class="mut">Preço mínimo (sem prejuízo)</span><span>${brl(r.minimo)}</span></div>
+    <div class="list-item row between"><span><b>Preço ideal</b></span><b style="color:var(--rosa);font-size:17px">${brl(r.ideal)}</b></div>
+    <div class="list-item row between"><span class="mut">Você cobra hoje</span><span>${brl(s.valor)} · lucro <b style="color:${r.lucroAtual<0?'var(--err)':'var(--ok)'}">${brl(r.lucroAtual)}</b></span></div>
+    ${bom?'':`<button class="btn sm" style="margin-top:8px" onclick="aplicarPreco('${s.id}',${r.ideal})">Usar o preço ideal (${brl(r.ideal)})</button>`}</div>`});
+  return h+`<div class="mut" style="text-align:center;margin-bottom:10px">Os valores ideais são arredondados para cima, para o real inteiro.</div>`}
+function salvarCalc(){const n=id=>+document.getElementById(id).value||0;
+  const c={fixos:money('kFix'),salario:money('kSal'),dias:n('kDias'),horas:n('kHoras'),ocup:n('kOcup'),taxa:n('kTaxa'),lucro:n('kLucro')};
+  if(c.dias<=0||c.dias>7)return toast('Dias por semana: de 1 a 7');if(c.horas<=0||c.horas>24)return toast('Horas por dia: de 1 a 24');
+  if(c.ocup<=0||c.ocup>100)return toast('Agenda ocupada: de 1% a 100%');if(c.taxa+c.lucro>=95)return toast('Taxa + lucro muito altos');
+  S.calc=c;save();render();toast('Preços calculados 🧮')}
+function formMaterial(id){const s=serv(id);abrir(`<h3>Material — ${esc(s.nome)}</h3>
+  <p class="mut" style="margin-bottom:10px">Quanto você gasta de produto em <b>um</b> atendimento? Ex.: esmalte, base, algodão, lixa, luva, descartáveis.</p>
+  <label>Gasto por atendimento<input id="mMat" inputmode="numeric" value="${brl(s.material||0)}" oninput="mask(this)"></label>
+  <button class="btn" onclick="serv('${id}').material=money('mMat');save();fechar();render()">Salvar</button>`)}
+function aplicarPreco(id,v){serv(id).valor=v;save();render();toast('Preço atualizado ✅')}
+
+/* ---------- RELATÓRIOS ---------- */
+function vRel(){
+  const [y,mo]=mesRel.split('-').map(Number);
+  const ag=S.agenda.filter(a=>a.data.slice(0,7)===mesRel),at=ag.filter(a=>a.status==='atendida'),fal=ag.filter(a=>a.status==='faltou');
+  const cx=S.caixa.filter(x=>x.data.slice(0,7)===mesRel);
+  const ent=cx.filter(x=>x.tipo==='entrada').reduce((s,x)=>s+x.valor,0),sai=cx.filter(x=>x.tipo==='saida').reduce((s,x)=>s+x.valor,0);
+  const fin=at.length+fal.length,taxa=fin?Math.round(fal.length/fin*100):0;
+  const ps={},pc={};at.forEach(a=>{const n=serv(a.servicoId)?.nome||'Outro';ps[n]=(ps[n]||0)+1;const c=cli(a.clienteId)?.nome||'—';pc[c]=(pc[c]||0)+a.valor});
+  const topS=Object.entries(ps).sort((a,b)=>b[1]-a[1]).slice(0,5),topC=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const mx=topS[0]?.[1]||1,mc=topC[0]?.[1]||1;
+  let h=`<div class="datebar"><button onclick="mudaMes(-1)">‹</button><b style="text-transform:capitalize">${meses[mo-1]} ${y}</b><button onclick="mudaMes(1)">›</button></div>
+  <div class="stats"><div class="stat big"><small>Lucro do mês</small><b>${brl(ent-sai)}</b></div>
+  <div class="stat"><small>Faturamento</small><b>${brl(ent)}</b></div><div class="stat"><small>Gastos</small><b>${brl(sai)}</b></div>
+  <div class="stat"><small>Atendimentos</small><b>${at.length}</b></div><div class="stat"><small>Ticket médio</small><b>${brl(at.length?at.reduce((s,a)=>s+a.valor,0)/at.length:0)}</b></div>
+  <div class="stat" style="border-color:#f5c2c2"><small>A receber (fiado, total)</small><b style="color:var(--err)">${brl(-S.clientes.map(c=>saldoCli(c.id)).filter(s=>s<0).reduce((a,b)=>a+b,0))}</b></div><div class="stat"><small>Créditos de clientes (total)</small><b style="color:var(--rosa)">${brl(S.clientes.map(c=>saldoCli(c.id)).filter(s=>s>0).reduce((a,b)=>a+b,0))}</b></div>
+  <div class="stat"><small>Faltas</small><b style="color:${taxa>15?'var(--err)':'inherit'}">${fal.length} (${taxa}%)</b></div><div class="stat"><small>Clientes atendidas</small><b>${new Set(at.map(a=>a.clienteId)).size}</b></div></div>`;
+  h+=`<div class="card"><b style="font-size:14px">✨ Serviços mais vendidos</b>${topS.length?topS.map(([n,v])=>`<div class="list-item"><div class="row between"><span>${esc(n)}</span><b>${v}x</b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join(''):'<div class="mut" style="margin-top:6px">Sem dados neste mês.</div>'}</div>`;
+  h+=`<div class="card"><b style="font-size:14px">👑 Clientes que mais gastaram</b>${topC.length?topC.map(([n,v])=>`<div class="list-item"><div class="row between"><span>${esc(n)}</span><b>${brl(v)}</b></div><div class="bar"><i style="width:${v/mc*100}%"></i></div></div>`).join(''):'<div class="mut" style="margin-top:6px">Sem dados neste mês.</div>'}</div>`;
+  if(taxa>15)h+=`<div class="alert">💡 Sua taxa de faltas está alta. Experimente confirmar todos os horários pelo WhatsApp no dia anterior.</div>`;
+  return h;
+}
+function mudaMes(n){let [y,m]=mesRel.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}mesRel=y+'-'+pad(m);render()}
+
+/* ---------- AJUSTES ---------- */
+function abrirAjustes(){abrir(`<h3>⚙️ Ajustes</h3>
+  <label>Nome do seu espaço<input id="aNome" value="${esc(S.nome)}" placeholder="Ex.: Studio da Ana"></label>
+  <button class="btn" onclick="salvarMsgs()">Salvar</button>
+  <div style="margin-top:20px"><b style="font-size:14px">💬 Mensagens do WhatsApp</b>
+  <p class="mut" style="margin:4px 0 10px">Escreva do seu jeito. Use as palavras entre chaves que o sistema troca sozinho: <b>{nome}</b> nome da cliente, <b>{servico}</b>, <b>{data}</b> (hoje, amanhã ou o dia), <b>{hora}</b>, <b>{valor}</b> e <b>{espaco}</b> nome do seu espaço.</p>
+  ${Object.entries(MSG).map(([k,m])=>`<label>${m.t}<textarea id="msg_${k}" rows="3">${esc((S.msgs&&S.msgs[k])||m.v)}</textarea></label>`).join('')}
+  <button class="btn" onclick="salvarMsgs()">Salvar mensagens</button>
+  <button class="btn sec" style="margin-top:8px" onclick="S.msgs={};save();render();abrirAjustes();toast('Mensagens padrão restauradas')">Voltar às mensagens padrão</button></div>
+  <div style="margin-top:20px"><b style="font-size:14px">💾 Cópia de segurança</b><p class="mut" style="margin:4px 0 10px">${S.ultimoBackup?'Último backup: '+fmtD(S.ultimoBackup)+'/'+S.ultimoBackup.slice(0,4):'Você ainda não fez nenhum backup.'}</p>
+  <button class="btn sec" onclick="abrirBackup()">💾 Fazer ou restaurar backup</button></div>
+  <div class="mut" style="margin-top:18px;text-align:center">Suporte: meucontrolefinanceiro.suporte1@gmail.com</div>`)}
+function salvarMsgs(){S.nome=document.getElementById('aNome').value.trim();S.msgs={};Object.keys(MSG).forEach(k=>{const v=document.getElementById('msg_'+k).value.trim();if(v&&v!==MSG[k].v)S.msgs[k]=v});save();fechar();render();toast('Ajustes salvos ✅')}
+function precisaBackup(){if(!S.clientes.length&&!S.caixa.length)return false;if(S.bkAdiado&&hoje()<S.bkAdiado)return false;
+  return !S.ultimoBackup||diasDesde(S.ultimoBackup)>=(+S.bkFreq||7)}
+function avisoBackup(){if(!precisaBackup())return '';const d=S.ultimoBackup?diasDesde(S.ultimoBackup):null;
+  return `<div class="alert" style="background:#eef6ff;border-color:#c9defa">💾 <b>${d===null?'Você ainda não fez backup dos seus dados.':'Faz '+d+' dias desde o seu último backup.'}</b><div class="mut" style="margin-top:2px">Seus dados ficam só neste celular. Se ele quebrar ou for trocado, o backup salva tudo.</div><div class="acts"><button class="btn sm" style="background:#3b7be0" onclick="abrirBackup()">Fazer backup agora</button><button class="btn sec sm" onclick="adiarBackup()">Lembrar amanhã</button></div></div>`}
+function adiarBackup(){const d=pd(hoje());d.setDate(d.getDate()+1);S.bkAdiado=iso(d);save();render();toast('Vou te lembrar amanhã 💾')}
+function marcarBackup(){S.ultimoBackup=hoje();S.bkAdiado='';save();render()}
+function abrirBackup(){abrir(`<h3>💾 Cópia de segurança</h3>
+  <p class="mut" style="margin-bottom:12px">${S.ultimoBackup?'Último backup: <b>'+fmtD(S.ultimoBackup)+'/'+S.ultimoBackup.slice(0,4)+'</b>':'Você ainda não fez nenhum backup.'}<br>Guarde o arquivo no Google Drive, no e-mail ou mande para você mesma no WhatsApp.</p>
+  <button class="btn" onclick="baixarBackup()">📥 Baixar arquivo de backup</button>
+  <button class="btn sec" style="margin-top:8px" onclick="copiarBackup()">📋 Copiar meus dados (texto)</button>
+  <label style="margin-top:14px">Lembrar de fazer backup<select id="bkFreq" onchange="S.bkFreq=+this.value;save();render()">${[[7,'Toda semana'],[15,'A cada 15 dias'],[30,'Todo mês']].map(([v,t])=>`<option value="${v}" ${(+S.bkFreq||7)===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <div style="margin-top:16px"><b style="font-size:14px">Restaurar um backup</b><p class="mut" style="margin:4px 0 8px">Atenção: restaurar substitui os dados atuais deste celular.</p>
+  <label>Escolher arquivo de backup<input type="file" accept=".json,application/json,text/plain" onchange="lerArquivo(this)"></label>
+  <textarea id="aRest" rows="3" placeholder="…ou cole aqui o texto do backup"></textarea>
+  <button class="btn sec" style="margin-top:8px" onclick="restaurarTexto(document.getElementById('aRest').value)">Restaurar backup colado</button></div>`)}
+function baixarBackup(){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup-minha-agenda-e-caixa-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();marcarBackup();fechar();toast('Backup gerado ✅ Confira em Downloads')}catch(e){toast('Não deu para baixar. Use "Copiar meus dados".')}}
+function copiarBackup(){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{marcarBackup();fechar();toast('Dados copiados ✅ Cole no WhatsApp ou e-mail')}).catch(()=>{document.getElementById('aRest').value=t;toast('Selecione e copie o texto da caixa abaixo')})}
+function lerArquivo(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restaurarTexto(r.result);r.readAsText(f)}
+function restaurarTexto(txt){try{const d=JSON.parse(txt);if(!d.servicos||!d.agenda)throw 0;S=d;if(!S.categorias)S.categorias=['Material','Aluguel','Transporte','Contas','Outros'];save();fechar();render();toast('Backup restaurado ✅')}catch(e){toast('Código de backup inválido')}}
+
+load();gerarFixas();if(!S.categorias)S.categorias=['Material','Aluguel','Transporte','Contas','Outros'];render();
+</script>
+</body>
+</html>
